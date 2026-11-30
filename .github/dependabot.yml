@@ -1,43 +1,67 @@
-# Dependabot config: weekly, grouped to keep PR volume low.
+# Related per-ecosystem batches; majors independent; security is not delayed by weekly schedule.
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/New_York
     open-pull-requests-limit: 5
     labels:
-      - "dependencies"
+      - dependencies
     commit-message:
-      prefix: "chore(deps)"
-      include: "scope"
+      prefix: chore(deps)
+      include: scope
     groups:
       aws-sdk:
         patterns:
           - "@aws-sdk/*"
           - "@smithy/*"
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
       dev-dependencies:
-        dependency-type: "development"
+        dependency-type: development
         exclude-patterns:
           - "@aws-sdk/*"
           - "@smithy/*"
         update-types:
-          - "minor"
-          - "patch"
+          - minor
+          - patch
+        applies-to: version-updates
       production-dependencies:
-        dependency-type: "production"
-
-  - package-ecosystem: "github-actions"
-    directory: "/"
+        dependency-type: production
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/New_York
     labels:
-      - "dependencies"
+      - dependencies
     commit-message:
-      prefix: "chore(deps)"
+      prefix: chore(deps)
     groups:
       github-actions:
+        patterns:
+          - "*"
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+      security:
+        applies-to: security-updates
         patterns:
           - "*"
