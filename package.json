@@ -1,6 +1,6 @@
 {
   "name": "@nacho-labs/nachos-embeddings",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Modular vector embeddings and semantic search — local Transformers.js or AWS Bedrock providers",
   "type": "module",
   "main": "./dist/index.js",
@@ -26,7 +26,9 @@
     "dist",
     "bin",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md",
+    "RELEASING.md"
   ],
   "scripts": {
     "build": "tsc",
@@ -90,25 +92,25 @@
     }
   },
   "devDependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.1169.0",
-    "@aws-sdk/credential-provider-ini": "^3.973.30",
-    "@aws-sdk/credential-providers": "^3.1169.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1186.0",
+    "@aws-sdk/credential-provider-ini": "^3.973.34",
+    "@aws-sdk/credential-providers": "^3.1186.0",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^26.6.6",
-    "@typescript-eslint/eslint-plugin": "^8.72.2",
-    "@typescript-eslint/parser": "^8.72.2",
-    "@vitest/coverage-v8": "^5.1.0",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
     "simple-git-hooks": "2.14.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "brace-expansion": "5.0.13",
-    "minimatch": "11.0.8"
+    "brace-expansion": "5.1.4",
+    "minimatch": "11.0.11"
   },
   "simple-git-hooks": {
     "pre-commit": "npm run lint && npm run format:check && npm run typecheck && npm run typecheck:tests",

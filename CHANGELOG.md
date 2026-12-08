@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.1
+
+### Fixed
+
+- Preserve the merged model-loading repair (#105): snapshot Transformers.js global flags only after mutex admission and restore them after successful or rejected queued loads. The permanent cache/local, admission-order and failure matrix remains intact.
+
+### Dependencies and compatibility
+
+- Refresh the compatible runtime/development lock graph, including AWS SDK development/optional-peer test dependencies to 3.1186.0 (credential-provider-ini 3.973.34), ESLint 10.16.0, typescript-eslint 8.75.0, Vitest/coverage 5.1.2 and Prettier 3.10.2. Refresh brace-expansion/minimatch overrides to 5.1.4/11.0.11.
+- Keep TypeScript 6.0.3: typescript-eslint 8.75.0 supports TypeScript >=4.8.4 <6.1.0, excluding stable TypeScript 7.0.2. Keep parent-constrained transitives rather than forcing incompatible overrides.
+- Preserve Node >=20.9.0 package consumers, optional AWS peers, public exports, default MiniLM 384-dimensional vectors and persistence format. Contributor tools have higher engine requirements; use Node 24 for development. Node 20 is EOL upstream even though package runtime compatibility is retained.
+- This patch does not migrate/reindex stores or change model profiles. Back up existing stores before installation; do not mix vectors from different model/dtype/pooling/prefix/normalization settings.
+- Ship this changelog and the protected release instructions with the npm package so README links work in clean consumers. Publication, hosted checks and installed-host adoption are separate release gates, not implied by this source entry.
+
 ## 0.7.0
 
 Adds query/document input types with per-model prefixes and pooling, more model profiles, a local cross-encoder reranker, offline mode, and customizable models. Everything new is additive except the vector changes listed under "Migration from 0.6.x".

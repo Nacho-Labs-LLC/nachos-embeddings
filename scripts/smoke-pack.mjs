@@ -33,6 +33,8 @@ const REQUIRED = [
   "bin/cli.js",
   "LICENSE",
   "README.md",
+  "CHANGELOG.md",
+  "RELEASING.md",
 ];
 const FORBIDDEN = [
   { test: (f) => f.startsWith("src/"), why: "source directory" },

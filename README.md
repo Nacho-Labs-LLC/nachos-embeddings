@@ -8,7 +8,9 @@ Vector embeddings and semantic search for Node.js. Embeds locally with [Transfor
 npm install @nacho-labs/nachos-embeddings
 ```
 
-- Node.js >= 20.9, **ESM only** (`import`, not `require`).
+- Node.js >= 20.9, **ESM only** (`import`, not `require`). This is the package consumer floor, not an upstream security-support promise: Node 20 is EOL. Prefer a maintained LTS runtime; use Node 24 for contributor tooling.
+- Source candidate: **0.7.1**. A source version is not proof of npm publication; verify the registry version and provenance before selecting an installation pin. See the [changelog](CHANGELOG.md) and [release route](RELEASING.md).
+- This library's local JSON store has no principal/team/common authorization layer. Applications and remote servers own those boundaries; do not pool unrelated employer, personal or family data merely because vectors have the same dimension.
 - The default model (`Xenova/all-MiniLM-L6-v2`, 384 dimensions, ~90MB on disk) is downloaded on first use, then cached.
 - Bedrock is optional: install `@aws-sdk/client-bedrock-runtime` (plus `@aws-sdk/credential-provider-ini` for the `profile` strategy and `@aws-sdk/credential-providers` for `role`) only if you use it.
 
@@ -363,7 +365,7 @@ npx nachos-embeddings info <model> [--dtype q8]          # describe a model id o
 ```json
 {
   "ready": true,
-  "version": "0.7.0",
+  "version": "0.7.1",
   "model": "Xenova/all-MiniLM-L6-v2",
   "dimension": 384,
   "pooling": "mean",
