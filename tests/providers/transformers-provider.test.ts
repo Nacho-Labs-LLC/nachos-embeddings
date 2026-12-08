@@ -1,4 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { setImmediate } from "node:timers/promises";
+import { access } from "node:fs/promises";
+
+vi.mock("node:fs/promises", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:fs/promises")>()),
+  access: vi.fn(),
+}));
 
 const { mockPipeline, mockEnv, mockDispose } = vi.hoisted(() => ({
   mockPipeline: vi.fn(),
@@ -47,6 +54,7 @@ function makeExtractor() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(access).mockRejectedValue(new Error("not cached"));
   vi.stubEnv("NACHOS_EMBEDDINGS_CACHE", "");
   // Point the default cache at a directory that does not exist, so a model
   // cached in the developer's real ~/.cache cannot change the load path.
@@ -169,20 +177,65 @@ describe("TransformersProvider", () => {
     expect(mockEnv.allowLocalModels).toBe(true);
   });
 
-  it("serializes loads across instances", async () => {
-    const order: string[] = [];
-    mockPipeline.mockImplementation(async (_t: string, model: string) => {
-      order.push(`start:${model}`);
-      await new Promise((r) => setTimeout(r, 5));
-      order.push(`end:${model}`);
-      return makeExtractor();
-    });
-    await Promise.all([
-      new TransformersProvider({ model: "a" }).init(),
-      new TransformersProvider({ model: "b" }).init(),
-    ]);
-    expect(order).toEqual(["start:a", "end:a", "start:b", "end:b"]);
-  });
+  it.each(["a", "b"] as const)(
+    "serializes loads when %s finishes cache preflight first",
+    async (first) => {
+      const second = first === "a" ? "b" : "a";
+      const gate = () => {
+        let release!: () => void;
+        const promise = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        return { promise, release };
+      };
+      const preflight = { a: gate(), b: gate() };
+      const started = gate();
+      const finish = gate();
+      const order: string[] = [];
+      vi.mocked(access).mockImplementation(async (path) => {
+        const model = String(path).replaceAll("\\", "/").includes("/a/")
+          ? "a"
+          : "b";
+        await preflight[model].promise;
+        throw new Error("not cached");
+      });
+      mockPipeline.mockImplementation(async (_t: string, model: string) => {
+        order.push(`start:${model}`);
+        if (model === first) {
+          started.release();
+          await finish.promise;
+        }
+        order.push(`end:${model}`);
+        return makeExtractor();
+      });
+      // Invocation order is a,b; asynchronous filesystem preflight may finish
+      // in either order. The lock promises exclusion, not init-call FIFO.
+      const loads = [
+        new TransformersProvider({ model: "a" }).init(),
+        new TransformersProvider({ model: "b" }).init(),
+      ];
+      try {
+        preflight[first].release();
+        await started.promise;
+        preflight[second].release();
+        // All preflight mocks settle in microtasks. Cross an event-loop turn
+        // while the first pipeline remains gated to expose any overlap.
+        await setImmediate();
+        expect(order).toEqual([`start:${first}`]);
+      } finally {
+        preflight.a.release();
+        preflight.b.release();
+        finish.release();
+        await Promise.all(loads);
+      }
+      expect(order).toEqual([
+        `start:${first}`,
+        `end:${first}`,
+        `start:${second}`,
+        `end:${second}`,
+      ]);
+    },
+  );
 
   it("passes dtype through and omits it when unset", async () => {
     await new TransformersProvider({ dtype: "q8" }).init();
