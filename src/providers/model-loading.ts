@@ -272,12 +272,14 @@ async function withEnv<T>(
   settings: { local: boolean; remote?: boolean; localModelPath?: string },
   run: () => Promise<T>,
 ): Promise<T> {
+  // Snapshot only after acquiring the lock: a queued caller otherwise saves
+  // the previous load's temporary settings and leaks them when it finishes.
+  const release = await acquireLoadLock();
   const saved = {
     allowLocalModels: env.allowLocalModels,
     allowRemoteModels: env.allowRemoteModels,
     localModelPath: env.localModelPath,
   };
-  const release = await acquireLoadLock();
   try {
     env.allowLocalModels = settings.local;
     if (settings.remote !== undefined) env.allowRemoteModels = settings.remote;
